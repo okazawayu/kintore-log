@@ -18,6 +18,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+/* iOS home-screen apps report 100% without the status bar area; 100vh is the full screen */
+@media (display-mode:standalone){html,body{height:100vh}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
 b.n,.n{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
 button,input,select,textarea{font:inherit;color:inherit}
