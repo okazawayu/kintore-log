@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>筋トレ記録</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self';manifest-src 'self';connect-src 'self';worker-src 'self';media-src blob:;base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self';manifest-src 'self';connect-src 'self' https://api.github.com;worker-src 'self';media-src blob:;base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -136,6 +136,8 @@ ${k.length?rng()+C('体重（kg）','w')+C('体脂肪率（%）','f')+C('睡眠�
 <details><summary>書き出しファイルの作り方</summary><p class="s">ヘルスケアアプリ右上のプロフィール写真 → 「すべてのヘルスケアデータを書き出す」→「"ファイル"に保存」。ファイルはこの端末内で読み取り、体重、体脂肪率、睡眠、歩数だけを保存します。歩数はiPhoneとApple Watchの重複を1時間ごとに除いて集計するため、ヘルスケアの表示と少し異なることがあります。</p></details></div>
 ${k.length?`<div class="card"><h2>最近の記録</h2>${k.slice(-14).reverse().map(d=>`<div class="it"><span class="g">${fd(d)}</span><span class="n">${B[d].w?f1(B[d].w)+'kg':''} ${B[d].f?f1(B[d].f)+'%':''} ${B[d].z?hm(B[d].z):''} ${B[d].s?B[d].s.toLocaleString()+'歩':''}</span><button data-a="bdel" data-v="${d}" aria-label="${fd(d)}の記録を削除">削除</button></div>`).join('')}</div>`:''}`},
 set(){return `<div class="card"><h2>休憩タイマー</h2><div class="seg" style="margin:0">${[60,90,120,180,240].map(s=>`<button data-a="tsec" data-v="${s}" aria-pressed="${T.sec===s}">${s}秒</button>`).join('')}</div><div class="row" style="margin-top:12px"><span class="g">音楽を止めて、別アプリの使用中も鳴らす</span><button class="${T.solo?'pri':'sec'}" data-a="bg" aria-pressed="${!!T.solo}" style="min-width:76px">${T.solo?'オン':'オフ'}</button></div><p class="s" style="margin:10px 0 0">オフの場合、音楽を流したまま終了音を重ねて鳴らします。鳴るのはこの画面を開いている間だけで、消音モード中は鳴りません。休憩中は画面の自動ロックを止めます。別アプリの使用中に終了した場合は、1分以内にこの画面へ戻ると鳴ります。</p></div>
+<div class="card"><h2>ヘルスケアの自動同期</h2>${Y?`<p class="s">${E(Y.repo)}</p><p id="ys" role="status">${E(Y.msg||'')}</p><div class="row"><button class="pri g" data-a="ysync">今すぐ同期</button><button class="sec" data-a="yoff">解除</button></div>`:`<p class="s">ショートカットが非公開のGitHubリポジトリへ送った体重・体脂肪率・睡眠・歩数を、アプリを開いた時に読み込みます。</p><form id="yf" autocomplete="off"><label class="s" for="yr">データ用リポジトリ</label><input id="yr" placeholder="ユーザー名/リポジトリ名" autocapitalize="off" autocorrect="off" spellcheck="false"><label class="s" for="yt">読み取り専用トークン</label><input id="yt" type="password" autocomplete="off" placeholder="github_pat_…"><p class="s" style="margin:8px 0">トークンはこの端末だけに保存し、バックアップには含めません。</p><button class="pri wide">接続</button><p id="ys" role="status" style="margin:8px 0 0"></p></form>`}
+<details><summary>ショートカットからの送信方法</summary><p class="s">「からだ」タブの手順で作ったショートカットの「クリップボードにコピー」を削除し、代わりに次を追加します。</p><ol><li>「Base64エンコード」。入力は直前の「テキスト」、改行は「なし」。</li><li>「日付をフォーマット」。対象は「現在の日付」、形式は「カスタム」で<br><b>yyyy-MM/yyyyMMdd-HHmmss</b></li><li>「URLの内容を取得」。URLは<br><b style="overflow-wrap:anywhere">https://api.github.com/repos/${E(Y?.repo||'ユーザー名/リポジトリ名')}/contents/health/［フォーマット済みの日付］.txt</b><br>方法は「PUT」。</li><li>ヘッダに「Authorization」を追加し、値は<br><b>Bearer ［書き込み用トークン］</b></li><li>本文は「JSON」。テキスト項目を2つ追加。<br><b>message</b>：sync<br><b>content</b>：［Base64エンコードの結果］</li></ol></details></div>
 <div class="card"><h2>バックアップ</h2><p class="s">筋トレ ${L.length}件、からだの記録 ${Object.keys(B).length}日分。記録はこの端末にしかないため、月1回を目安にバックアップしてください。${LS.g('bk',null)?`前回 ${fd(LS.g('bk',null))}`:'まだバックアップしていません。'}</p><button class="pri wide" data-a="bak" style="margin-bottom:10px">バックアップを保存</button><label class="s" for="rf">バックアップから復元（同じ日・同じ種目の記録は、バックアップの内容で上書き）</label><input id="rf" type="file" accept=".json,application/json" style="margin:4px 0 14px"><button class="sec wide" data-a="csv" data-v="log" style="margin-bottom:10px">筋トレ記録をCSVでコピー</button><button class="sec wide" data-a="csv" data-v="body">からだの記録をCSVでコピー</button><p id="cm" role="status" style="margin:10px 0 0"></p></div>
 ${Object.values(X).some(e=>e.archived)?`<div class="card"><h2>非表示にした種目</h2>${Object.values(X).filter(e=>e.archived).map(e=>`<div class="it"><span class="g">${E(e.name)}</span><button class="sec" data-a="res" data-i="${e.id}">再表示</button></div>`).join('')}</div>`:''}`}
 };
@@ -202,6 +204,21 @@ async function xml(f){const st=/\.zip$/i.test(f.name)?await unzip(f):f.stream(),
  for(;;){const{done,value}=await rd.read();if(value){by+=value.length;buf+=td.decode(value,{stream:true})}
   if(buf.length>1e6||done){const c=done?buf.length:buf.lastIndexOf('<');for(const m of buf.slice(0,c).matchAll(/<Record\b[^>]*type="HK(?:QuantityTypeIdentifier(BodyMass|BodyFatPercentage|StepCount)|CategoryTypeIdentifier(SleepAnalysis))"[^>]*>/g)){const g=k=>m[0].match(new RegExp('\\b'+k+'="([^"]*)"'))?.[1]||'',s=g('startDate'),at=x=>ms(x.slice(0,10),+x.slice(11,13)*60+ +x.slice(14,16));if(m[2]){const e=g('endDate');if(s&&e&&!/InBed|Awake/.test(g('value'))&&/Asleep/.test(g('value')))seg.push([at(s),at(e)]);continue}if(m[1]==='StepCount'){const h=s.slice(0,13),o=st_[h]??={},q=g('sourceName');o[q]=(o[q]||0)+ +g('value');continue}const k=m[1]==='BodyMass'?'w':'f';let v=+g('value');if(k==='w'&&g('unit')==='lb')v*=.45359237;if(k==='w'&&g('unit')==='g')v/=1000;if(k==='f'&&v<=1)v*=100;if(s&&good(k,v))rows.push({d:s.slice(0,10),t:+s.slice(11,13)*60+ +s.slice(14,16),k,v:r2(v)})}buf=buf.slice(c)}
   if(Date.now()-last>300){last=Date.now();if($('im'))$('im').textContent=`読み取り中 ${Math.round(by/1e6)}MB`}if(done)break}const sd={};for(const h in st_)sd[h.slice(0,10)]=(sd[h.slice(0,10)]||0)+Math.max(...Object.values(st_[h]));for(const d in sd)if(good('s',sd[d]))rows.push({d,t:0,k:'s',v:Math.round(sd[d])});return rows.concat(nights(seg))}
+// ---------- sync: reads text files a Shortcut put in a private repo (health/YYYY-MM/*.txt). Settings never enter backups.
+let Y=LS.g('sync',null),yb=false;
+async function gh(path,raw){const c=new AbortController(),t=setTimeout(()=>c.abort(),15000);try{const q=await fetch('https://api.github.com/repos/'+Y.repo+path,{headers:{Authorization:'Bearer '+Y.tok,Accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json'},cache:'no-store',signal:c.signal});
+ if(q.status===404)return null;if(q.status===401)throw Error('トークンが無効か期限切れです');if(!q.ok)throw Error('GitHubエラー '+q.status);return raw?await q.text():await q.json()}finally{clearTimeout(t)}}
+const ymsg=t=>{if(Y){Y.msg=t;LS.s('sync',Y)}if($('ys'))$('ys').textContent=t};
+async function sync(){if(!Y||yb)return;yb=true;if($('ys'))$('ys').textContent='同期中';try{
+  const n=new Date(),dirs=[new Date(n.getFullYear(),n.getMonth()-1,1),n].map(d=>iso(d).slice(0,7));let fs=[],miss=0;
+  for(const d of dirs){const l=await gh('/contents/health/'+d);if(Array.isArray(l))fs.push(...l.filter(f=>f.type==='file'&&/^[\w-]+\.txt$/.test(f.name)).map(f=>d+'/'+f.name));else miss++}
+  if(miss===2&&!await gh(''))throw Error('リポジトリが見つかりません。名前とトークンの対象を確認してください');
+  const todo=fs.sort().filter(f=>f>(Y.last||'')).slice(-30);let c=0,bad=0;
+  for(const f of todo){const x=await gh('/contents/health/'+f,1);if(x==null)continue;const q=parse(x);c+=bodyIn(q.rows);bad+=q.bad;if(!Y)return;Y.last=f;LS.s('sync',Y)}
+  Y.at=Date.now();const k=new Date();ymsg(`最終確認 ${k.getMonth()+1}/${k.getDate()} ${k.getHours()}:${p2(k.getMinutes())}　`+(todo.length?`${c}件を更新${bad?`、読み取れない行 ${bad}行`:''}`:fs.length?'新しいデータなし':'接続済み。ショートカットからの送信待ち'));
+  if(c&&!S.ex&&S.tab!=='set'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!$('imp')?.value&&!$('bw')?.value&&!$('bp')?.value){const y=$('m').scrollTop;draw();$('m').scrollTop=y}
+ }catch(e){ymsg('同期できません：'+(e?.name==='AbortError'||e instanceof TypeError?'通信エラー':e?.message||e))}finally{yb=false}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Y&&Date.now()-(Y.at||0)>6e5)sync()});
 // ---------- events
 const A={
 tab(b){S.tab=b.dataset.v;S.ex=null;S.edit=false;msg='';draw();$('m').scrollTop=0},back(){S.ex=null;S.tab=S.from;draw()},edit(){S.edit=!S.edit;draw()},
@@ -216,6 +233,7 @@ timer(){T.end=T.end?0:Date.now()+T.sec*1000;LS.s('timer',T);wake(T.end);if(!T.en
 mode(b){S.mode=b.dataset.v;draw()},f(b){S.f=b.dataset.v;draw()},met(b){S.met=b.dataset.v;draw()},rng(b){S.rng=b.dataset.v;draw()},
 mon(b){const[y,m]=S.mon.split('-').map(Number);S.mon=iso(new Date(y,m-1+ +b.dataset.v,1)).slice(0,7);draw()},day(b){S.sel=b.dataset.v;draw()},addday(){S.date=S.sel===today()?null:S.sel;S.tab='home';draw()},
 bdel(b){const d=b.dataset.v;put('body/'+d.slice(0,7),{d:{[d.slice(8)]:{w:null,f:null,s:null,z:null}}});draw()},
+ysync(){sync()},yoff(){Y=null;LS.s('sync',null);draw()},
 async clip(){let t='';try{t=await navigator.clipboard.readText()}catch{}if(!t){$('im').textContent='コピーした内容を読み取れませんでした。下の欄に貼り付けてください';return}$('imp').value=t;A.imp()},
 imp(){const{rows,bad}=parse($('imp').value),n=bodyIn(rows);msg=rows.length?`${n}件を取り込みました（変更なし・重複を除く）${bad?`。読み取れない行 ${bad}行`:''}`:'日付と数値を読み取れませんでした。「体重,2026/12/31 8:00,70.5」の形式か確認してください';if(rows.length)draw();else $('im').textContent=msg},
 async bak(){save();const n='筋トレ記録バックアップ_'+today()+'.json',f=new File([JSON.stringify({app:'kintore',v:1,...srv})],n,{type:'application/json'});let ok=0;
@@ -231,10 +249,11 @@ async function restore(f){const o=JSON.parse(await f.text());if(o.app!=='kintore
  let b=0;for(const[m,x]of Object.entries(o.body||{}))if(/^\d{4}-\d{2}$/.test(m))for(const[d,v]of Object.entries(x?.d||{}))if(/^\d{2}$/.test(d)&&v){const q={};for(const k in SV)if(num(v[k])!=null&&good(k,num(v[k])))q[k]=num(v[k]);if(Object.keys(q).length){srv.body[m]=merge(srv.body[m]||{},{d:{[d]:q}});b++}}
  calc();save();return`復元しました。筋トレ ${n}件、からだの記録 ${b}日分`}
 addEventListener('change',async e=>{if(e.target.id==='rf'){const f=e.target.files[0];if(!f)return;let t;try{t=await restore(f)}catch(x){t='復元できませんでした：'+(x?.message||x)}draw();$('cm').textContent=t;return}if(e.target.id!=='xf')return;const f=e.target.files[0];if(!f)return;try{const r=await xml(f);msg=r.length?`${bodyIn(r)}件を取り込みました`:'対応する記録が見つかりませんでした'}catch(x){msg='読み取れませんでした：'+(x?.message||x)}if(S.tab==='body'&&!S.ex)draw()});
-addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='ef'){const id=e.target.dataset.i||'x'+Date.now().toString(36),n=$('en').value.trim();if(!n)return;exSave(id,{name:n,part:$('ep').value,type:$('et').value,order:X[id]?.order??Math.max(0,...Object.values(X).map(x=>x.order||0))+1});$('dlg').close();draw()}
+addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='yf'){const q=$('yr').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/\/$/,''),t=$('yt').value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(q)||!/^[\w]{20,}$/.test(t)){$('ys').textContent='リポジトリ名かトークンの形式が正しくありません';return}Y={repo:q,tok:t};LS.s('sync',Y);draw();sync();return}if(e.target.id==='ef'){const id=e.target.dataset.i||'x'+Date.now().toString(36),n=$('en').value.trim();if(!n)return;exSave(id,{name:n,part:$('ep').value,type:$('et').value,order:X[id]?.order??Math.max(0,...Object.values(X).map(x=>x.order||0))+1});$('dlg').close();draw()}
  else{const d=$('bd').value,w=num($('bw').value),f=num($('bp').value),v={};if(w!=null&&good('w',w))v.w=w;if(f!=null&&good('f',f))v.f=f;if(!d||!Object.keys(v).length){$('bw').focus();return}put('body/'+d.slice(0,7),{d:{[d.slice(8)]:v}});draw()}});
 const ro=new ResizeObserver(()=>{const w=$('m').clientWidth;if(ro.w&&ro.w!==w&&$('m').querySelector('svg')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))draw();ro.w=w});ro.observe($('m'));
 calc();draw();stat();
+sync();
 navigator.storage?.persist?.().catch(()=>{});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
