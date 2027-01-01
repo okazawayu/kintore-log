@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>筋トレ記録</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self' 'unsafe-inline';style-src 'unsafe-inline';img-src 'self';manifest-src 'self';connect-src 'self';worker-src 'self';media-src blob:;base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="筋トレ記録">
+<meta name="theme-color" content="#cf3732">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--red:#cf3732;--bg:light-dark(#e9e9ea,#121213);--card:light-dark(#fff,#1f1f21);--ink:light-dark(#161617,#f3f3f4);--sub:light-dark(#626267,#a5a5ab);--line:light-dark(#dcdcdf,#38383c);--last:light-dark(#cfcfd2,#2c2c30);--acc:light-dark(#c22f2a,#ff7d76);--now:#4b3cb4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}
+b.n,.n{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;font-weight:600;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;background:none;cursor:pointer;padding:0 12px;border-radius:10px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--red);color:#fff;display:grid;grid-template-columns:76px 1fr 76px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 10px 8px}
+header h1{font-size:19px;margin:0;text-align:center;overflow-wrap:anywhere;line-height:1.25}
+header button{background:#fff;color:#161617;font-weight:600;border-radius:22px}
+#st{grid-column:1/-1;text-align:center;font-size:13px;min-height:20px}
+main{overflow-y:auto;padding:14px 16px 32px}
+main>*{max-width:680px;margin-inline:auto}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center}.row>.g{flex:1}
+.pri{background:var(--red);color:#fff;font-weight:600}.sec{border:1.5px solid var(--acc);color:var(--acc)}.wide{width:100%}
+small,.s{font-size:13px;color:var(--sub)}h2{font-size:17px;margin:0 0 8px}p{margin:0 0 10px}
+.seg{display:flex;background:var(--line);border-radius:22px;padding:3px;margin-bottom:14px}.seg button{flex:1;border-radius:20px;min-height:40px;padding:0 6px;font-size:14px}.seg [aria-pressed=true]{background:var(--card);font-weight:600}
+.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding:3px}.chips button{flex:none;background:var(--card);color:var(--acc)}.chips [aria-pressed=true]{background:var(--red);color:#fff}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(92vw,420px);padding:18px}dialog::backdrop{background:#0009}dialog label{display:block;margin-bottom:12px;font-size:14px}
+</style>
+</head>
+<body>
+<header><span><button id="back" data-a="back" hidden>戻る</button></span><h1 id="ttl">種目を選択</h1><span style="text-align:right"><button id="edit" data-a="edit">編集</button></span><div id="st" role="status">読み込み中</div></header>
+<main id="m"></main>
+<style>
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding:4px 6px max(4px,calc(env(safe-area-inset-bottom) - 12px))}
+nav button{display:grid;justify-items:center;align-content:center;gap:2px;font-size:13px;min-height:54px;padding:0}nav [aria-current=page]{color:var(--acc);font-weight:600}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.ex{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;padding:0;background:var(--card);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.ex .h{grid-column:1/-1;background:var(--red);color:#fff;padding:6px 16px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.ex .nm{padding:12px 0 12px 16px;font-size:18px;font-weight:600;align-self:center;overflow-wrap:anywhere}.ex .v{padding:8px 16px 8px 0;text-align:right}.ex .v b{font-size:24px;line-height:1.2;display:block}
+.last{background:var(--last);border-radius:16px 16px 0 0;padding:12px 16px}.last table{border-collapse:collapse;font-size:16px}.last td{padding:1px 18px 1px 0}
+#sets{background:var(--card);border-radius:0 0 16px 16px;margin-bottom:14px}
+.set{border-top:1px solid var(--line);padding:8px 10px;display:grid;grid-template-columns:20px 44px minmax(0,1.15fr) minmax(0,1fr) 46px 44px;gap:6px;align-items:center}
+.set input{border:0;border-bottom:2px solid var(--sub);border-radius:0;text-align:center;padding:4px 2px}.set .u{display:flex;align-items:center;gap:3px;font-size:14px}.set .n input{font-size:21px}
+.set .memo{grid-column:2/6}.set .memo input{border-bottom-width:1px;text-align:left;font-size:16px}
+.cp{background:var(--red);color:#fff;border-radius:50%;padding:0;width:44px;font-size:20px}.chk{padding:0;color:var(--sub);border:1.5px solid var(--line);font-size:13px}.chk[aria-pressed=true]{background:var(--now);color:#fff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;gap:4px 0}.cal span{color:var(--acc);font-size:14px}.cal button{width:44px;max-width:100%;aspect-ratio:1;padding:0;border-radius:50%;justify-self:center;font-size:17px}
+.cal .on{background:var(--red);color:#fff}.cal .td{box-shadow:inset 0 0 0 2.5px var(--now)}.cal .sel{outline:3px solid var(--ink);outline-offset:-1px}
+svg text{fill:var(--sub);font-size:13px}.big{font-size:38px;line-height:1.1}
+li{margin-bottom:6px}ol{padding-left:1.4em;margin:0 0 10px}summary{min-height:44px;display:flex;align-items:center;font-weight:600;cursor:pointer}
+.it{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);min-height:48px;width:100%;text-align:left;border-radius:0;padding:6px 0}.it .g{flex:1}
+</style>
+<nav>
+<button data-a="tab" data-v="home"><svg viewBox="0 0 24 24"><path d="M9 12h6M6 6h3v12H6zM15 6h3v12h-3zM3 9h3v6H3zM18 9h3v6h-3z"/></svg>ホーム</button>
+<button data-a="tab" data-v="hist"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>履歴・分析</button>
+<button data-a="tab" data-v="body"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9a6 6 0 018 0l-2 3h-4z"/></svg>からだ</button>
+<button data-a="tab" data-v="set"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>設定</button>
+</nav>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const LS={g(k,d){try{return JSON.parse(localStorage.getItem('kt_'+k))??d}catch{return d}},s(k,v){try{localStorage.setItem('kt_'+k,JSON.stringify(v))}catch{}}};
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>iso(new Date()),dt=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const fd=s=>{const d=dt(s);return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}（${'日月火水木金土'[d.getDay()]}）`};
+const ago=s=>{const n=Math.round((dt(today())-dt(s))/864e5);return n<0?'未来の日付':n?n+'日前':'今日'};
+const num=v=>{const n=parseFloat(String(v??'').normalize('NFKC').replace(',','.'));return isFinite(n)?n:null},f1=n=>n==null?'–':(Math.round(n*10)/10).toFixed(1);
+const PARTS=['胸','背中','脚','肩','腕','腹筋','その他'];
+const BASE={bench:{name:'ベンチプレス',part:'胸',type:'bar',order:1},squat:{name:'フルスクワット',part:'脚',type:'bar',order:2},dead:{name:'デッドリフト',part:'背中',type:'bar',order:3},pull:{name:'懸垂',part:'背中',type:'bw',order:4}};
+// ---------- data: everything stays in this browser's localStorage
+const srv={ex:{},logs:{},body:{},...LS.g('data',{})};let err='',X={},L=[],B={};
+const SV={w:1,f:1,s:1,z:1};
+const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?merge(o[k]||{},b[k]):b[k];return o};
+function calc(){
+  X={};for(const[id,e]of Object.entries({...BASE,...srv.ex}))X[id]={id,...e};
+  L=Object.values(srv.logs).filter(l=>l&&l.date&&Array.isArray(l.sets)).sort((a,b)=>a.date<b.date?-1:1);
+  B={};for(const m in srv.body)for(const[d,v]of Object.entries(srv.body[m].d||{}))if(v&&Object.keys(SV).some(k=>v[k]))B[m+'-'+d]=v;
+}
+const exs=()=>Object.values(X).filter(e=>!e.archived).sort((a,b)=>a.order-b.order);
+function save(){try{localStorage.setItem('kt_data',JSON.stringify(srv));err=''}catch(e){err=e?.name||'error'}stat()}
+function put(path,v){const[c,id]=path.split('/');if(v===null)delete srv[c][id];else srv[c][id]=c==='body'?merge(srv.body[id]||{},v):v;calc();clearTimeout(put.t);put.t=setTimeout(save,150);$('st').textContent='保存中'}
+addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());
+function stat(){$('st').textContent=err?`保存できません（${err}）。設定からバックアップしてください`:'この端末に保存済み'}
+// ---------- calculations
+const bwAt=d=>{const k=Object.keys(B).filter(x=>B[x].w).sort();let r=null;for(const x of k)if(x<=d||r==null)r=B[x].w;return r};
+const load=(e,s,d)=>{const w=num(s.w);if(e.type!=='bw')return w;const b=bwAt(d);return b==null?null:b+(w||0)};
+const rm=(w,r)=>w==null||!r?null:r===1?w:w*(1+r/30);
+const srm=(e,s,d)=>{const t=rm(load(e,s,d),num(s.r));return t==null?null:e.type==='bw'?t-bwAt(d):t};
+const ok=(e,s)=>num(s.r)>0&&(e.type==='bw'||num(s.w)!=null);
+const mx=a=>{a=a.filter(x=>x!=null);return a.length?Math.max(...a):null};
+const best=(e,l)=>mx(l.sets.filter(s=>!s.a).map(s=>srm(e,s,l.date)));
+const label=(e,s)=>e.type==='bw'?(num(s.w)?`自重+${f1(num(s.w))}kg`:'自重'):f1(num(s.w))+'kg';
+const top1=(e,l)=>[...l.sets].sort((a,b)=>(num(b.w)||0)-(num(a.w)||0)||num(b.r)-num(a.r))[0];
+const of=id=>L.filter(l=>l.ex===id);
+// ---------- state
+const S={tab:'home',ex:null,date:null,sets:[],from:'home',edit:false,mon:today().slice(0,7),sel:today(),mode:'cal',f:'all',met:'rm',rng:'all',...(d=>d&&Date.now()-d.at<108e5?d.s:{})(LS.g('ui',null))};
+let T=LS.g('timer',{sec:120,end:0}),ac,msg='';
+const keep=()=>LS.s('ui',{at:Date.now(),s:S});
+function open(id,date,from){S.ex=id;S.ld=date||today();S.from=from;const l=L.find(l=>l.ex===id&&l.date===S.ld);S.sets=l?l.sets.map(s=>({...s})):[{},{},{}];S.touched=false;draw();$('m').scrollTop=0}
+function saveSets(){const e=X[S.ex],p='logs/'+S.ld+'_'+S.ex,v=S.sets.filter(s=>ok(e,s)).map(s=>({w:num(s.w)||0,r:num(s.r),a:!!s.a,m:s.m||''}));
+  S.touched=true;keep();const had=L.some(l=>l.ex===S.ex&&l.date===S.ld);if(v.length)put(p,{date:S.ld,ex:S.ex,sets:v});else if(had)put(p,null)}
+const hm=m=>`${Math.floor(Math.round(m)/60)}時間${Math.round(m)%60}分`;
+// ---------- views
+const V={
+home(){const d=S.date||today();
+return `<div class="card row"><label class="g" for="hd">記録日</label><input id="hd" data-f="hd" type="date" value="${d}" max="${today()}" style="width:170px"></div>`+
+exs().map((e,i,a)=>{const h=of(e.id),l=h.at(-1),t=l&&top1(e,l);
+ if(S.edit)return `<div class="card row"><span class="g">${E(e.name)}<br><small>${E(e.part)}</small></span><button data-a="mv" data-i="${e.id}" data-v="-1" aria-label="${E(e.name)}を上へ" ${i?'':'disabled'}>↑</button><button data-a="mv" data-i="${e.id}" data-v="1" aria-label="${E(e.name)}を下へ" ${i<a.length-1?'':'disabled'}>↓</button><button class="sec" data-a="exd" data-i="${e.id}">変更</button></div>`;
+ return `<button class="ex" data-a="open" data-i="${e.id}"><span class="h"><span>${E(e.part)}</span><span>${l?ago(l.date):'記録なし'}</span></span><span class="nm">${E(e.name)}</span><span class="v">${t?`<b class="n">${label(e,t)} × ${t.r}</b><small>${best(e,l)!=null?`推定1RM ${e.type==='bw'?'+':''}${f1(best(e,l))}kg`:'前回の最高セット'}</small>`:'<small>記録を始める</small>'}</span></button>`}).join('')+
+`<button class="sec wide" data-a="exd">種目を追加</button>`},
+log(){const e=X[S.ex];return `<div class="card row"><span class="g"><b>${fd(S.ld)}</b><br><small id="pr"></small></span><input id="ts" data-f="ts" inputmode="numeric" aria-label="休憩秒数" value="${T.sec}" class="n" style="width:66px;text-align:center"><button class="pri n" id="tb" data-a="timer" style="min-width:86px">開始</button></div><div id="lst">${lastBox()}</div><div id="sets">${S.sets.map(setRow).join('')}<div class="row" style="padding:10px;border-top:1px solid var(--line)"><button class="pri wide" data-a="add">セットを追加</button></div></div>
+<p class="s">推定1RMは「重量×(1+回数÷30)」で計算。補助ありのセットは自己ベストから除外。${e.type==='bw'?'懸垂などの自重種目は、重さ欄に加重分だけを入力。推定1RMも加重分で表示し、計算には体組成タブの体重を使用。':''}</p><button class="sec wide" data-a="gr">この種目の推移を見る</button>`},
+hist(){const g=S.mode==='gr',es=exs();if(g&&S.f==='all')S.f=es[0]?.id;
+return `<div class="seg"><button data-a="mode" data-v="cal" aria-pressed="${!g}">カレンダー</button><button data-a="mode" data-v="gr" aria-pressed="${g}">グラフ</button></div><div class="chips">${g?'':`<button data-a="f" data-v="all" aria-pressed="${S.f==='all'}">すべて</button>`}${es.map(e=>`<button data-a="f" data-v="${e.id}" aria-pressed="${S.f===e.id}">${E(e.name)}</button>`).join('')}</div>`+(g?graph():cal())},
+body(){const k=Object.keys(B).sort(),lw=k.filter(d=>B[d].w).at(-1),lf=k.filter(d=>B[d].f).at(-1),both=k.filter(d=>B[d].f&&B[d].w).at(-1),lz=k.filter(d=>B[d].z).at(-1),ls=k.filter(d=>B[d].s).at(-1),av=q=>{const a=k.filter(d=>B[d][q]).slice(-7);return a.reduce((t,d)=>t+B[d][q],0)/a.length},C=(t,q,g=x=>x)=>k.some(d=>B[d][q])?`<div class="card"><h2>${t}</h2>${chart(k.filter(d=>B[d][q]).map(d=>[d,g(B[d][q])]))}</div>`:'';
+return `<div class="card"><div class="row"><div class="g"><small>体重${lw?' '+fd(lw):''}</small><div class="n big">${lw?f1(B[lw].w):'–'}<small> kg</small></div></div><div class="g"><small>体脂肪率${lf?' '+fd(lf):''}</small><div class="n big">${lf?f1(B[lf].f):'–'}<small> %</small></div></div></div>${both?`<p class="s" style="margin:8px 0 0">除脂肪体重 ${f1(B[both].w*(1-B[both].f/100))}kg（${fd(both)}）</p>`:''}<div class="row" style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><div class="g"><small>睡眠${lz?' '+fd(lz):''}</small><div class="n big" style="font-size:28px">${lz?hm(B[lz].z):'–'}</div>${lz?`<small>直近7回の平均 ${hm(av('z'))}</small>`:''}</div><div class="g"><small>歩数${ls?' '+fd(ls):''}</small><div class="n big" style="font-size:28px">${ls?B[ls].s.toLocaleString():'–'}<small> 歩</small></div>${ls?`<small>直近7日分の平均 ${Math.round(av('s')).toLocaleString()}歩</small>`:''}</div></div></div>
+${k.length?rng()+C('体重（kg）','w')+C('体脂肪率（%）','f')+C('睡眠（時間）','z',x=>x/60)+C('歩数','s'):''}
+<form class="card" id="bf"><h2>手入力</h2><div class="row"><input id="bd" type="date" aria-label="測定日" value="${today()}" max="${today()}"></div><div class="row" style="margin:10px 0"><input id="bw" inputmode="decimal" placeholder="体重 kg" aria-label="体重"><input id="bp" inputmode="decimal" placeholder="体脂肪率 %" aria-label="体脂肪率"></div><button class="pri wide">保存</button></form>
+<div class="card"><h2>ヘルスケアから取り込む</h2><p class="s">体重・体脂肪率（OMRON connect）、睡眠・歩数（Apple Watch、iPhone）に対応。データはこの端末の外へ送信しません。</p>
+<button class="pri wide" data-a="clip" style="margin-bottom:10px">コピーした内容を取り込む</button><textarea id="imp" rows="4" aria-label="取り込むテキスト" placeholder="ボタンで取り込めない場合はここに貼り付け&#10;体重,2026/12/31 8:00,70.5&#10;歩数,2026/12/31,8123"></textarea><button class="sec wide" data-a="imp" style="margin:8px 0">貼り付けた内容を取り込む</button>
+<label class="s" for="xf">過去分をまとめて取り込む場合は、ヘルスケアの書き出しファイル（zipまたはxml）を選択</label><input id="xf" type="file" accept=".zip,.xml"><p id="im" role="status" style="margin:10px 0 0">${E(msg)}</p>
+<details><summary>ショートカットの作り方（初回のみ）</summary><p class="s">「ショートカット」アプリで新規作成し、下の4種類を順に追加します。各種類で「ヘルスケアサンプルを検索」→「各項目を繰り返す」→ 繰り返しの中に「テキスト」を置きます。開始日はすべて「過去7日以内」にします。</p><ol><li>種類「体重」、グループ分けなし<br><b>体重,［開始日］,［値］</b></li><li>種類「体脂肪率」、グループ分けなし<br><b>体脂肪率,［開始日］,［値］</b></li><li>種類「歩数」、グループ分け「日」<br><b>歩数,［開始日］,［値］</b></li><li>種類「睡眠」、グループ分けなし<br><b>睡眠,［開始日］,［終了日］,［値］</b></li><li>最後に「テキスト」を追加し、4つの「繰り返しの結果」を改行して並べ、「クリップボードにコピー」を追加。</li></ol><p class="s">［ ］は「繰り返し項目」を挿入し、それを押して開始日・終了日・値を選びます。日付の表示形式は、時刻を含む「短」が確実です。体重と体脂肪率は、OMRON connect側でヘルスケアへの書き込みを許可してください。</p><p class="s">体重・体脂肪率は1日の最後の値、睡眠は夜18時から翌日18時までの合計を起きた日に記録します。歩数と睡眠は、取り込み済みの値より大きい場合だけ更新します。</p></details>
+<details><summary>書き出しファイルの作り方</summary><p class="s">ヘルスケアアプリ右上のプロフィール写真 → 「すべてのヘルスケアデータを書き出す」→「"ファイル"に保存」。ファイルはこの端末内で読み取り、体重、体脂肪率、睡眠、歩数だけを保存します。歩数はiPhoneとApple Watchの重複を1時間ごとに除いて集計するため、ヘルスケアの表示と少し異なることがあります。</p></details></div>
+${k.length?`<div class="card"><h2>最近の記録</h2>${k.slice(-14).reverse().map(d=>`<div class="it"><span class="g">${fd(d)}</span><span class="n">${B[d].w?f1(B[d].w)+'kg':''} ${B[d].f?f1(B[d].f)+'%':''} ${B[d].z?hm(B[d].z):''} ${B[d].s?B[d].s.toLocaleString()+'歩':''}</span><button data-a="bdel" data-v="${d}" aria-label="${fd(d)}の記録を削除">削除</button></div>`).join('')}</div>`:''}`},
+set(){return `<div class="card"><h2>休憩タイマー</h2><div class="seg" style="margin:0">${[60,90,120,180,240].map(s=>`<button data-a="tsec" data-v="${s}" aria-pressed="${T.sec===s}">${s}秒</button>`).join('')}</div><div class="row" style="margin-top:12px"><span class="g">音楽を止めて、別アプリの使用中も鳴らす</span><button class="${T.solo?'pri':'sec'}" data-a="bg" aria-pressed="${!!T.solo}" style="min-width:76px">${T.solo?'オン':'オフ'}</button></div><p class="s" style="margin:10px 0 0">オフの場合、音楽を流したまま終了音を重ねて鳴らします。鳴るのはこの画面を開いている間だけで、消音モード中は鳴りません。休憩中は画面の自動ロックを止めます。別アプリの使用中に終了した場合は、1分以内にこの画面へ戻ると鳴ります。</p></div>
+<div class="card"><h2>バックアップ</h2><p class="s">筋トレ ${L.length}件、からだの記録 ${Object.keys(B).length}日分。記録はこの端末にしかないため、月1回を目安にバックアップしてください。${LS.g('bk',null)?`前回 ${fd(LS.g('bk',null))}`:'まだバックアップしていません。'}</p><button class="pri wide" data-a="bak" style="margin-bottom:10px">バックアップを保存</button><label class="s" for="rf">バックアップから復元（同じ日・同じ種目の記録は、バックアップの内容で上書き）</label><input id="rf" type="file" accept=".json,application/json" style="margin:4px 0 14px"><button class="sec wide" data-a="csv" data-v="log" style="margin-bottom:10px">筋トレ記録をCSVでコピー</button><button class="sec wide" data-a="csv" data-v="body">からだの記録をCSVでコピー</button><p id="cm" role="status" style="margin:10px 0 0"></p></div>
+${Object.values(X).some(e=>e.archived)?`<div class="card"><h2>非表示にした種目</h2>${Object.values(X).filter(e=>e.archived).map(e=>`<div class="it"><span class="g">${E(e.name)}</span><button class="sec" data-a="res" data-i="${e.id}">再表示</button></div>`).join('')}</div>`:''}`}
+};
+function prev(){return of(S.ex).filter(l=>l.date<S.ld).at(-1)}
+function lastBox(){const e=X[S.ex],l=prev();return `<div class="last">${l?`<div class="row"><b class="g">前回 ${fd(l.date)}</b><button class="sec" data-a="cpall" style="background:var(--card)">全セットをコピー</button></div><table class="n">${l.sets.map((s,i)=>`<tr><td>${i+1}</td><td>${label(e,s)}</td><td>${s.r}回${s.a?' 補助':''}</td><td><small>${E(s.m)}</small></td></tr>`).join('')}</table>`:'この日より前の記録はありません'}</div>`}
+function setRow(s,i){const e=X[S.ex],ph=prev()?.sets[i],r=srm(e,s,S.ld);return `<div class="set" data-n="${i}"><b class="n">${i+1}</b><button class="cp" data-a="cp" aria-label="${i?'前のセット':'前回の1セット目'}と同じ値を入力">↷</button><label class="u n"><input id="w${i}" data-f="w" inputmode="decimal" aria-label="${i+1}セット目の${e.type==='bw'?'加重':'重さ'}" placeholder="${ph?ph.w:e.type==='bw'?'加重':'重さ'}" value="${E(s.w)}">kg</label><label class="u n"><input id="r${i}" data-f="r" inputmode="numeric" aria-label="${i+1}セット目の回数" placeholder="${ph?ph.r:'回数'}" value="${E(s.r)}">回</label><span class="s n" data-rm style="text-align:center">${r!=null?'RM<br>'+f1(r):'RM'}</span><button class="chk" data-a="as" aria-pressed="${!!s.a}">補助</button><span class="memo"><input id="m${i}" data-f="m" aria-label="${i+1}セット目のメモ" placeholder="メモ" value="${E(s.m)}"></span><button data-a="del" style="padding:0;font-size:13px" aria-label="${i+1}セット目を削除">削除</button></div>`}
+function prText(){if(!$('pr'))return;const e=X[S.ex],o=mx(of(S.ex).filter(l=>l.date!==S.ld).map(l=>best(e,l))),n=mx(S.sets.filter(s=>!s.a&&ok(e,s)).map(s=>srm(e,s,S.ld))),u=e.type==='bw'?'+':'';
+ $('pr').textContent=n!=null&&o!=null&&n>o+.05?`自己ベスト更新 推定1RM ${u}${f1(n)}kg`:o!=null?`自己ベスト 推定1RM ${u}${f1(o)}kg`:''}
+function cal(){const[y,m]=S.mon.split('-').map(Number),s=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate(),days=new Set(L.filter(l=>S.f==='all'||l.ex===S.f).map(l=>l.date));let c=0,h='';
+ for(let i=0;i<s;i++)h+='<i></i>';for(let i=1;i<=n;i++){const d=S.mon+'-'+p2(i),on=days.has(d);c+=on;h+=`<button class="n ${on?'on':''} ${d===today()?'td':''} ${d===S.sel?'sel':''}" data-a="day" data-v="${d}" aria-label="${m}月${i}日${on?' 記録あり':''}">${i}</button>`}
+ const ls=L.filter(l=>l.date===S.sel&&X[l.ex]);
+ return `<div class="card"><div class="row"><button data-a="mon" data-v="-1" aria-label="前の月">◀</button><h2 class="g" style="text-align:center;color:var(--acc);margin:0">${y}年${m}月<br><small>${c}日トレーニング</small></h2><button data-a="mon" data-v="1" aria-label="次の月">▶</button></div><div class="cal" style="margin-top:8px">${[...'日月火水木金土'].map(x=>`<span>${x}</span>`).join('')}${h}</div></div>
+ <div class="card"><h2>${fd(S.sel)}</h2>${ls.map(l=>`<button class="it" data-a="open" data-i="${l.ex}" data-d="${l.date}"><span class="g"><b>${E(X[l.ex].name)}</b><br><span class="n">${l.sets.map(s=>label(X[l.ex],s)+'×'+s.r).join('、')}</span></span><span aria-hidden="true">›</span></button>`).join('')||'<p class="s">記録なし</p>'}${S.sel<=today()?`<button class="sec wide" data-a="addday" style="margin-top:10px">この日に種目を記録</button>`:''}</div>`}
+const rng=()=>`<div class="seg">${[['3','3か月'],['12','1年'],['all','全期間']].map(([v,t])=>`<button data-a="rng" data-v="${v}" aria-pressed="${S.rng===v}">${t}</button>`).join('')}</div>`;
+function graph(){const e=X[S.f];if(!e)return'';const bw=e.type==='bw',M={rm:[bw?'推定1RM（加重分kg）':'推定1RM（kg）',l=>best(e,l)],max:[bw?'最大加重（kg）':'最大重量（kg）',l=>mx(l.sets.map(s=>num(s.w)))],vol:['総挙上量（kg）',l=>{const a=l.sets.map(s=>load(e,s,l.date));return a.includes(null)?null:a.reduce((t,w,i)=>t+w*l.sets[i].r,0)}],rep:['合計回数',l=>l.sets.reduce((t,s)=>t+s.r,0)]};
+ return `<div class="seg">${[['rm','推定1RM'],['max','重量'],['vol','総挙上量'],['rep','回数']].map(([v,t])=>`<button data-a="met" data-v="${v}" aria-pressed="${S.met===v}">${t}</button>`).join('')}</div>${rng()}<div class="card"><h2>${E(e.name)} ${M[S.met][0]}</h2>${chart(of(e.id).map(l=>[l.date,M[S.met][1](l)]))}${bw&&!Object.values(B).some(b=>b.w)?'<p class="s">推定1RMと総挙上量の計算には体重が必要です。体組成タブで登録してください。</p>':''}</div>`}
+function chart(p){p=p.filter(x=>x[1]!=null);if(S.rng!=='all'){const d=new Date();d.setMonth(d.getMonth()-S.rng);p=p.filter(x=>x[0]>=iso(d))}
+ if(!p.length)return'<p class="s">この期間の記録はありません</p>';
+ const W=Math.min($('m').clientWidth-32,680)-32,H=210,t=p.map(x=>+dt(x[0])),v=p.map(x=>x[1]);let lo=Math.min(...v),hi=Math.max(...v);const pad=(hi-lo)*.15||Math.max(1,hi*.02);lo-=pad;hi+=pad;
+ const fm=n=>hi>=1000?Math.round(n).toLocaleString():f1(n),x=i=>t.at(-1)===t[0]?W/2+20:52+(t[i]-t[0])/(t.at(-1)-t[0])*(W-68),y=n=>H-30-(n-lo)/(hi-lo)*(H-60),z=p.length-1,sd=s=>s.slice(2).replaceAll('-','/');
+ return `<svg width="${W}" height="${H}" role="img" aria-label="最新 ${fm(v[z])}、最高 ${fm(Math.max(...v))}">${[0,.5,1].map(k=>{const n=lo+(hi-lo)*k;return `<path d="M48 ${y(n)}H${W}" stroke="var(--line)"/><text x="42" y="${y(n)+4}" text-anchor="end">${fm(n)}</text>`}).join('')}<polyline points="${p.map((_,i)=>x(i)+','+y(v[i])).join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>${p.length<50?p.map((_,i)=>`<circle cx="${x(i)}" cy="${y(v[i])}" r="3.5" fill="var(--acc)"/>`).join(''):''}<text x="${x(z)}" y="${y(v[z])-12}" text-anchor="${z?'end':'middle'}" style="fill:var(--ink);font-size:16px;font-weight:600">${fm(v[z])}</text>${z?`<text x="48" y="${H-6}">${sd(p[0][0])}</text>`:''}<text x="${z?W:x(0)}" y="${H-6}" text-anchor="${z?'end':'middle'}">${sd(p[z][0])}</text></svg>`}
+function draw(){if(S.ex&&!X[S.ex])S.ex=null;const v=S.ex?'log':S.tab;$('ttl').textContent=S.ex?X[S.ex].name:{home:'種目を選択',hist:'履歴・分析',body:'からだ',set:'設定'}[v];$('back').hidden=!S.ex;$('edit').hidden=v!=='home';$('edit').textContent=S.edit?'完了':'編集';
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.v===(S.ex?S.from:S.tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ $('m').innerHTML=V[v]();prText();tick();keep()}
+function exDlg(id){const e=id?X[id]:{name:'',part:'胸',type:'bar'};$('dlg').innerHTML=`<form id="ef" data-i="${id||''}"><h2>${id?'種目を変更':'種目を追加'}</h2><label>種目名<input id="en" required maxlength="40" value="${E(e.name)}"></label><label>部位<select id="ep">${PARTS.map(p=>`<option ${p===e.part?'selected':''}>${p}</option>`).join('')}</select></label><label>重さの入れ方<select id="et"><option value="bar">扱った重量を入力</option><option value="bw" ${e.type==='bw'?'selected':''}>自重＋加重分を入力</option></select></label><button class="pri wide">保存</button><div class="row" style="margin-top:10px"><button type="button" class="g" data-a="close">キャンセル</button>${id?`<button type="button" class="sec g" data-a="arc" data-i="${id}">一覧から隠す</button>`:''}</div>${id?'<p class="s" style="margin:8px 0 0">隠しても記録は残り、設定タブで再表示できます。</p>':''}</form>`;$('dlg').showModal()}
+const exSave=(id,c)=>{const{id:_,...e}=X[id]||{};put('ex/'+id,{...e,...c})};
+// ---------- timer
+let wl;const wake=async on=>{try{if(on){wl=await navigator.wakeLock.request('screen');if(!T.end)wake(0)}else{await wl?.release();wl=null}}catch{}};
+function tick(){const b=$('tb'),r=Math.ceil((T.end-Date.now())/1000);if(T.end&&r<=0){if(r>-60&&!(au&&(!au.paused||au.ended)))beep();T.end=0;wake(0);LS.s('timer',T)}if(b)b.textContent=T.end?`残り${r}`:'開始'}
+const sess=t=>{try{navigator.audioSession.type=t}catch{}};
+function beep(){if(!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});[0,.3,.6].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.3;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.18)})}
+// one sound file = silence for the rest period + the chime, so playback itself carries the timer while the page is suspended
+let au,auUrl;
+function bgStop(){if(au){au.pause();au.removeAttribute('src');au.load();au=null}if(auUrl){URL.revokeObjectURL(auUrl);auUrl=null}}
+function bgStart(sec){bgStop();const R=8000,n=Math.round(R*(sec+2.4)),b=new Uint8Array(44+n).fill(128),d=new DataView(b.buffer),t=(o,x)=>[...x].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+ t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,R,true);d.setUint32(28,R,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);
+ for(const k of[0,.3,.6,1.2,1.5,1.8])for(let i=0;i<R*.2;i++)b[44+Math.round(R*(sec+k))+i]=128+Math.round(110*Math.min(1,i/80,(R*.2-i)/80)*Math.sin(2*Math.PI*880*i/R));
+ auUrl=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));au=new Audio(auUrl);au.play().catch(()=>{au=null});
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:'休憩タイマー '+sec+'秒',artist:'筋トレ記録'})}catch{}}
+setInterval(tick,500);
+// ---------- import
+function bodyIn(rows){const day={};let n=0;for(const r of rows){const k=r.d+r.k;if(!day[k]||r.t>=day[k].t)day[k]=r}
+ const mon={};for(const r of Object.values(day)){const o=B[r.d]?.[r.k];if(o===r.v||(r.k==='s'||r.k==='z')&&o>=r.v)continue;const m=r.d.slice(0,7);((mon[m]??={d:{}}).d[r.d.slice(8)]??={})[r.k]=r.v;n++}
+ for(const m in mon)put('body/'+m,mon[m]);return n}
+const good=(k,v)=>k==='w'?v>=20&&v<=300:k==='f'?v>=2&&v<=75:k==='s'?v>0&&v<200000:v>0&&v<=1440,
+ms=(d,t)=>{const[a,b,c]=d.split('-').map(Number);return Date.UTC(a,b-1,c)/6e4+t},
+awake=/awake|in\s*bed|覚醒|起床|目覚め|ベッド|就寝/i;
+// union of sleep segments; a night runs 18:00 to 18:00 and belongs to the day it ends on
+function nights(seg){const g={};for(const[a,b]of seg)if(b>a&&b-a<1440){const d=new Date((a+360)*6e4).toISOString().slice(0,10);(g[d]??=[]).push([a,b])}
+ return Object.entries(g).map(([d,x])=>{x.sort((p,q)=>p[0]-q[0]);let t=0,e=-1;for(const[a,b]of x){t+=Math.max(0,b-Math.max(a,e));e=Math.max(e,b)}return{d,t:0,k:'z',v:Math.round(t)}}).filter(r=>good('z',r.v))}
+const DR=/(\d{4})\s*[\/\-年.]\s*(\d{1,2})\s*[\/\-月.]\s*(\d{1,2})日?/,clock=t=>{const m=t.match(/(\d{1,2}):(\d{2})(?::\d{2})?/);if(!m)return null;let h=+m[1]%24;if(/午後|PM/i.test(t)&&h<12)h+=12;if(/午前|AM/i.test(t)&&h===12)h=0;return{t:h*60+ +m[2],s:m[0]}};
+const r2=v=>Math.round(v*100)/100;
+function parse(t){const rows=[],seg=[];let bad=0;for(const ln of t.normalize('NFKC').split(/\n/)){if(!ln.trim())continue;const m=ln.match(DR);if(!m){bad++;continue}
+ const ds=x=>x[1]+'-'+p2(x[2])+'-'+p2(x[3]),d=ds(m);let rest=ln.slice(m.index+m[0].length);
+ if(/睡眠|sleep/i.test(ln.slice(0,m.index))){const m2=rest.match(DR);if(!m2){bad++;continue}const a=clock(rest.slice(0,m2.index)),r2_=rest.slice(m2.index+m2[0].length),b=clock(r2_);if(!a||!b){bad++;continue}if(!awake.test(r2_))seg.push([ms(d,a.t),ms(ds(m2),b.t)]);else seg.skip=1;continue}
+ const c=clock(rest),t0=c?.t||0;if(c)rest=rest.replace(c.s,' ');rest=rest.replace(/[+-]\d{2}:?\d{2}\b/,' ');const step=/歩数|step/i.test(ln);if(step)rest=rest.replace(/(\d),(?=\d{3}(\D|$))/g,'$1');
+ const ns=(rest.match(/\d+(\.\d+)?/g)||[]).map(Number),fat=/脂肪|fat/i.test(ln)&&!/体重/.test(ln);let hit=0;const add=(k,v)=>{if(k==='f'&&v<1)v*=100;if(v&&good(k,v)){rows.push({d,t:t0,k,v:r2(v)});hit=1}else if(k==='s'&&v===0)hit=1};
+ if(step)add('s',Math.round(ns[0]));else if(fat)add('f',ns[0]);else{add('w',ns[0]);if(ns[1]!=null)add('f',ns[1])}if(!hit)bad++}return{rows:[...rows,...nights(seg)],bad}}
+async function unzip(f){const tl=Math.min(f.size,70000),e=new DataView(await f.slice(f.size-tl).arrayBuffer());let p=tl-22;while(p>=0&&e.getUint32(p,true)!==0x06054b50)p--;if(p<0)throw Error('zipとして読めません');
+ const n=e.getUint16(p+10,true),cs=e.getUint32(p+12,true),co=e.getUint32(p+16,true),c=new DataView(await f.slice(co,co+cs).arrayBuffer());let o=0,hit=null;
+ for(let i=0;i<n;i++){const nl=c.getUint16(o+28,true),nm=new TextDecoder().decode(new Uint8Array(c.buffer,o+46,nl)),z={m:c.getUint16(o+10,true),c:c.getUint32(o+20,true),u:c.getUint32(o+24,true),o:c.getUint32(o+42,true)};if(/\.xml$/i.test(nm)&&!/cda/i.test(nm)&&(!hit||z.u>hit.u))hit=z;o+=46+nl+c.getUint16(o+30,true)+c.getUint16(o+32,true)}
+ if(!hit)throw Error('zip内にxmlがありません');const h=new DataView(await f.slice(hit.o,hit.o+30).arrayBuffer()),s=hit.o+30+h.getUint16(26,true)+h.getUint16(28,true),b=f.slice(s,s+hit.c);return hit.m?b.stream().pipeThrough(new DecompressionStream('deflate-raw')):b.stream()}
+async function xml(f){const st=/\.zip$/i.test(f.name)?await unzip(f):f.stream(),rd=st.getReader(),td=new TextDecoder();let buf='',rows=[],by=0,last=0;const st_={},seg=[];
+ for(;;){const{done,value}=await rd.read();if(value){by+=value.length;buf+=td.decode(value,{stream:true})}
+  if(buf.length>1e6||done){const c=done?buf.length:buf.lastIndexOf('<');for(const m of buf.slice(0,c).matchAll(/<Record\b[^>]*type="HK(?:QuantityTypeIdentifier(BodyMass|BodyFatPercentage|StepCount)|CategoryTypeIdentifier(SleepAnalysis))"[^>]*>/g)){const g=k=>m[0].match(new RegExp('\\b'+k+'="([^"]*)"'))?.[1]||'',s=g('startDate'),at=x=>ms(x.slice(0,10),+x.slice(11,13)*60+ +x.slice(14,16));if(m[2]){const e=g('endDate');if(s&&e&&!/InBed|Awake/.test(g('value'))&&/Asleep/.test(g('value')))seg.push([at(s),at(e)]);continue}if(m[1]==='StepCount'){const h=s.slice(0,13),o=st_[h]??={},q=g('sourceName');o[q]=(o[q]||0)+ +g('value');continue}const k=m[1]==='BodyMass'?'w':'f';let v=+g('value');if(k==='w'&&g('unit')==='lb')v*=.45359237;if(k==='w'&&g('unit')==='g')v/=1000;if(k==='f'&&v<=1)v*=100;if(s&&good(k,v))rows.push({d:s.slice(0,10),t:+s.slice(11,13)*60+ +s.slice(14,16),k,v:r2(v)})}buf=buf.slice(c)}
+  if(Date.now()-last>300){last=Date.now();if($('im'))$('im').textContent=`読み取り中 ${Math.round(by/1e6)}MB`}if(done)break}const sd={};for(const h in st_)sd[h.slice(0,10)]=(sd[h.slice(0,10)]||0)+Math.max(...Object.values(st_[h]));for(const d in sd)if(good('s',sd[d]))rows.push({d,t:0,k:'s',v:Math.round(sd[d])});return rows.concat(nights(seg))}
+// ---------- events
+const A={
+tab(b){S.tab=b.dataset.v;S.ex=null;S.edit=false;msg='';draw();$('m').scrollTop=0},back(){S.ex=null;S.tab=S.from;draw()},edit(){S.edit=!S.edit;draw()},
+open(b){open(b.dataset.i,b.dataset.d||S.date,S.tab)},exd(b){exDlg(b.dataset.i)},close(){$('dlg').close()},
+arc(b){exSave(b.dataset.i,{archived:true});$('dlg').close();draw()},res(b){exSave(b.dataset.i,{archived:false});draw()},
+mv(b){const a=exs(),i=a.findIndex(e=>e.id===b.dataset.i),j=i+ +b.dataset.v;[a[i],a[j]]=[a[j],a[i]];a.forEach((e,k)=>{if(e.order!==k+1)exSave(e.id,{order:k+1})});draw()},
+add(){S.sets.push({});redo();$('w'+(S.sets.length-1))?.focus()},del(b,n){S.sets.splice(n,1);if(!S.sets.length)S.sets=[{}];redo()},as(b,n){S.sets[n].a=!S.sets[n].a;redo()},
+cp(b,n){const s=n?S.sets[n-1]:prev()?.sets[0];if(s){S.sets[n]={...S.sets[n],w:s.w,r:s.r};redo()}},
+cpall(){const l=prev();S.sets=[...S.sets.filter(s=>ok(X[S.ex],s)),...l.sets.map(s=>({w:s.w,r:s.r}))];redo()},
+gr(){S.tab='hist';S.mode='gr';S.f=S.ex;S.ex=null;draw()},
+timer(){T.end=T.end?0:Date.now()+T.sec*1000;LS.s('timer',T);wake(T.end);if(!T.end)bgStop();else{sess(T.solo?'playback':'ambient');if(T.solo)bgStart(T.sec)}if(T.end)try{ac??=new(window.AudioContext||webkitAudioContext)();ac.resume()}catch{}tick()},bg(){T.solo=!T.solo;if(!T.solo){bgStop();sess('ambient')}LS.s('timer',T);draw()},tsec(b){T.sec=+b.dataset.v;LS.s('timer',T);draw()},
+mode(b){S.mode=b.dataset.v;draw()},f(b){S.f=b.dataset.v;draw()},met(b){S.met=b.dataset.v;draw()},rng(b){S.rng=b.dataset.v;draw()},
+mon(b){const[y,m]=S.mon.split('-').map(Number);S.mon=iso(new Date(y,m-1+ +b.dataset.v,1)).slice(0,7);draw()},day(b){S.sel=b.dataset.v;draw()},addday(){S.date=S.sel===today()?null:S.sel;S.tab='home';draw()},
+bdel(b){const d=b.dataset.v;put('body/'+d.slice(0,7),{d:{[d.slice(8)]:{w:null,f:null,s:null,z:null}}});draw()},
+async clip(){let t='';try{t=await navigator.clipboard.readText()}catch{}if(!t){$('im').textContent='コピーした内容を読み取れませんでした。下の欄に貼り付けてください';return}$('imp').value=t;A.imp()},
+imp(){const{rows,bad}=parse($('imp').value),n=bodyIn(rows);msg=rows.length?`${n}件を取り込みました（変更なし・重複を除く）${bad?`。読み取れない行 ${bad}行`:''}`:'日付と数値を読み取れませんでした。「体重,2026/12/31 8:00,70.5」の形式か確認してください';if(rows.length)draw();else $('im').textContent=msg},
+async bak(){save();const n='筋トレ記録バックアップ_'+today()+'.json',f=new File([JSON.stringify({app:'kintore',v:1,...srv})],n,{type:'application/json'});let ok=0;
+ try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});ok=1}else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);ok=1}}catch(e){if(e?.name!=='AbortError')$('cm').textContent='保存できませんでした'}if(ok){LS.s('bk',today());draw();$('cm').textContent='バックアップを書き出しました'}},
+async csv(b){const q=s=>'"'+String(s??'').replaceAll('"','""')+'"',t=b.dataset.v==='log'?'日付,種目,セット,重さkg,回数,補助,メモ\n'+L.flatMap(l=>l.sets.map((s,i)=>[l.date,q(X[l.ex]?.name||l.ex),i+1,s.w,s.r,s.a?1:0,q(s.m)].join())).join('\n'):'日付,体重kg,体脂肪率%,睡眠分,歩数\n'+Object.keys(B).sort().map(d=>[d,B[d].w??'',B[d].f??'',B[d].z??'',B[d].s??''].join()).join('\n');try{await navigator.clipboard.writeText(t);$('cm').textContent='コピーしました'}catch{$('cm').textContent='コピーできませんでした'}}
+};
+function redo(){saveSets();const y=$('m').scrollTop;draw();$('m').scrollTop=y}
+addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a]?.(b,+b.closest('.set')?.dataset.n)});
+addEventListener('input',e=>{const i=e.target,f=i.dataset.f;if(f==='hd'){S.date=i.value&&i.value<today()?i.value:null;keep()}else if(f==='ts'){const n=num(i.value);if(n>0){T.sec=Math.min(3600,Math.round(n));LS.s('timer',T)}}else if(f){const r=i.closest('.set'),s=S.sets[+r.dataset.n];s[f]=i.value;saveSets();const v=srm(X[S.ex],s,S.ld);r.querySelector('[data-rm]').innerHTML=v!=null?'RM<br>'+f1(v):'RM';prText()}});
+async function restore(f){const o=JSON.parse(await f.text());if(o.app!=='kintore')throw Error('このアプリのバックアップではありません');const D=/^\d{4}-\d{2}-\d{2}$/,I=/^[a-z0-9]{1,20}$/;let n=0;
+ for(const[k,e]of Object.entries(o.ex||{}))if(I.test(k)&&e&&typeof e.name==='string')srv.ex[k]={name:e.name.slice(0,40),part:PARTS.includes(e.part)?e.part:'その他',type:e.type==='bw'?'bw':'bar',order:num(e.order)||99,archived:!!e.archived};
+ for(const l of Object.values(o.logs||{}))if(l&&D.test(l.date)&&I.test(l.ex)&&Array.isArray(l.sets)){const v=l.sets.filter(s=>num(s?.r)>0).map(s=>({w:num(s.w)||0,r:num(s.r),a:!!s.a,m:String(s.m||'').slice(0,500)}));if(v.length){srv.logs[l.date+'_'+l.ex]={date:l.date,ex:l.ex,sets:v};n++}}
+ let b=0;for(const[m,x]of Object.entries(o.body||{}))if(/^\d{4}-\d{2}$/.test(m))for(const[d,v]of Object.entries(x?.d||{}))if(/^\d{2}$/.test(d)&&v){const q={};for(const k in SV)if(num(v[k])!=null&&good(k,num(v[k])))q[k]=num(v[k]);if(Object.keys(q).length){srv.body[m]=merge(srv.body[m]||{},{d:{[d]:q}});b++}}
+ calc();save();return`復元しました。筋トレ ${n}件、からだの記録 ${b}日分`}
+addEventListener('change',async e=>{if(e.target.id==='rf'){const f=e.target.files[0];if(!f)return;let t;try{t=await restore(f)}catch(x){t='復元できませんでした：'+(x?.message||x)}draw();$('cm').textContent=t;return}if(e.target.id!=='xf')return;const f=e.target.files[0];if(!f)return;try{const r=await xml(f);msg=r.length?`${bodyIn(r)}件を取り込みました`:'対応する記録が見つかりませんでした'}catch(x){msg='読み取れませんでした：'+(x?.message||x)}if(S.tab==='body'&&!S.ex)draw()});
+addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='ef'){const id=e.target.dataset.i||'x'+Date.now().toString(36),n=$('en').value.trim();if(!n)return;exSave(id,{name:n,part:$('ep').value,type:$('et').value,order:X[id]?.order??Math.max(0,...Object.values(X).map(x=>x.order||0))+1});$('dlg').close();draw()}
+ else{const d=$('bd').value,w=num($('bw').value),f=num($('bp').value),v={};if(w!=null&&good('w',w))v.w=w;if(f!=null&&good('f',f))v.f=f;if(!d||!Object.keys(v).length){$('bw').focus();return}put('body/'+d.slice(0,7),{d:{[d.slice(8)]:v}});draw()}});
+const ro=new ResizeObserver(()=>{const w=$('m').clientWidth;if(ro.w&&ro.w!==w&&$('m').querySelector('svg')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))draw();ro.w=w});ro.observe($('m'));
+calc();draw();stat();
+navigator.storage?.persist?.().catch(()=>{});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
